@@ -25,18 +25,13 @@ if [ -z "${WASI_SDK_PATH:-}" ] || [ ! -f "$WASI_SDK_PATH/share/cmake/wasi-sdk-p1
 	exit 1
 fi
 
-if [ ! -d libgit2 ]; then
-	echo "error: libgit2 sources not found. Run ./setup.sh first." >&2
-	exit 1
-fi
-
-SHIM_DIR="$(pwd)/patches/wasi"
+COMPAT_DIR="$(pwd)/libgit2/src/wasi-compat"
 
 # NO_MMAP / NO_READDIR_R: use libgit2's portable fallbacks (WASI has neither).
 # _WASI_EMULATED_*: enable wasi-libc's emulation of signal/getpid/clock APIs.
 WASI_C_FLAGS="-DNO_MMAP -DNO_READDIR_R \
  -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_GETPID \
- -I${SHIM_DIR}/include -include ${SHIM_DIR}/wasi_shim.h"
+ -I${COMPAT_DIR} -include ${COMPAT_DIR}/wasi_shim.h"
 # libgit2 keeps multi-KB path buffers on the stack; the wasm-ld default of
 # 64KB overflows almost immediately, so reserve a comfortable 8MB.
 WASI_LINK_FLAGS="-lwasi-emulated-signal -lwasi-emulated-process-clocks -lwasi-emulated-getpid \

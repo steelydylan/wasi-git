@@ -31,9 +31,6 @@ jobs:
         if: steps.cache-wasi-sdk.outputs.cache-hit != 'true'
         run: ./scripts/get-wasi-sdk.sh
 
-      - name: Fetch libgit2 and apply WASI patches
-        run: ./setup.sh
-
       - name: Build lg2.wasm (wasm32-wasip1)
         run: ./build.sh
 
@@ -90,9 +87,7 @@ jobs:
         run: ./scripts/get-wasi-sdk.sh
 
       - name: Build
-        run: |
-          ./setup.sh
-          ./build.sh
+        run: ./build.sh
 
       - name: Publish to npm
         run: npm publish --provenance --access public

@@ -22,15 +22,13 @@ b851984 first commit from wasip1
 ## Quick start
 
 ```sh
-npm run setup   # downloads wasi-sdk (into ./toolchain) + libgit2 v1.9.4, applies WASI patches
-npm run build   # -> build/examples/lg2 (lg2.wasm), also copied to demo/
+npm run setup   # downloads wasi-sdk into ./toolchain
+npm run build   # -> build/examples/lg2 (lg2.wasm), copied to dist/
 npm test        # init/add/commit/log/diff/clone under wasmtime + git fsck
-npm run demo    # serves the browser demo at http://localhost:8000/
+npm run demo    # serves the browser demo at http://localhost:8000/demo/
 ```
 
-(Or run the underlying scripts directly: `scripts/get-wasi-sdk.sh`, `./setup.sh`,
-`./build.sh`, `test/smoke.sh`. A pre-installed SDK can be pointed to with
-`WASI_SDK_PATH=/path/to/wasi-sdk`.)
+(A pre-installed SDK can be pointed to with `WASI_SDK_PATH=/path/to/wasi-sdk`.)
 
 ## Use as an npm library
 
@@ -94,16 +92,16 @@ zero-rights fdstat.
 
 ## What the port consists of
 
-`setup.sh` downloads a pristine libgit2 v1.9.4 and overlays:
+`libgit2/` is a **vendored copy of libgit2 v1.9.4, modified in place for WASI** — no
+build-time downloads, so the exact audited sources are pinned in git history and any
+change arrives as a reviewable diff. `PATCHES.md` documents the upstream baseline
+(version + tarball SHA-256), every modified file and every added file; upgrades go
+through `scripts/vendor-libgit2.sh` (checksum-verified import, then re-apply).
 
-| Patch | Why |
-|---|---|
-| `patches/examples/*` | wasm-git's patched libgit2 examples: the `lg2` git-like CLI (adds `reset`/`revert`, `checkout -b`, push refspec from HEAD, …), with a WASI-aware `CMakeLists.txt` (no `-lpthread`) |
-| `patches/wasi/socket.c` | replaces `streams/socket.c` — wasip1 has no outbound sockets and wasi-libc has no `<netdb.h>`; network streams fail cleanly at runtime |
-| `patches/wasi/process.c` | replaces `unix/process.c` — no `fork`/`exec`/`<sys/wait.h>` on WASI; unused with `USE_SSH=OFF` |
-| `patches/wasi/wasi_shim.c` + `wasi_shim.h` | stubs for `getuid`/`geteuid`/`getppid`/`getpgid`/`getsid`/`getpwuid_r` (WASI has no users/processes) |
-| `patches/wasi/include/pwd.h` | minimal `<pwd.h>` for `sysdir.c` |
-| `patches/wasi/integer.h` | wasm32 fix: `size_t` is `unsigned long`, so upstream's `SIZE_MAX == UINT_MAX` branch picks the wrong overflow builtin; use the type-generic ones |
+The WASI changes in brief: a stub `streams/socket.c` (wasip1 has no outbound sockets),
+an empty `unix/process.c` (no fork/exec), stubs for user/process-id functions plus a
+minimal `pwd.h` (`src/wasi-compat/`), a wasm32 overflow-builtin fix in
+`src/util/integer.h`, and wasm-git's patched examples providing the `lg2` CLI.
 
 `build.sh` configures with the wasi-sdk `wasi-sdk-p1.cmake` toolchain and:
 
@@ -132,7 +130,9 @@ publishes the package to npm with provenance (requires an `NPM_TOKEN` repository
 
 ## License
 
-libgit2 and the examples are GPLv2 with Linking Exception (see `libgit2/COPYING` after
-`setup.sh`), so the npm package — which embeds compiled libgit2 — is published as
+libgit2 and the examples are GPLv2 with Linking Exception (see `libgit2/COPYING`),
+which explicitly permits modification and redistribution — the vendored, WASI-modified
+tree in this repository satisfies the GPL's source-availability requirement by
+construction. The npm package, which embeds compiled libgit2, is published as
 `GPL-2.0-only`. The vendored browser shim (`src/wasi_shim_esm.js`) is MIT. The glue in
-this repository (scripts, patches, demo, JS hosts) is MIT.
+this repository (scripts, demo, JS hosts) is MIT.

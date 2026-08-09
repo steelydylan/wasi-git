@@ -48,7 +48,7 @@
 		"README.md"
 	],
 	"scripts": {
-		"setup": "./scripts/get-wasi-sdk.sh && ./setup.sh",
+		"setup": "./scripts/get-wasi-sdk.sh",
 		"build": "./build.sh",
 		"test": "./test/smoke.sh && node test/node-api.test.mjs",
 		"test:node": "node test/node-api.test.mjs",
