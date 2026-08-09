@@ -1,0 +1,9 @@
+/libgit2/
+/build/
+/toolchain/
+/test/work/
+/test/work-clone/
+/test/cloned2/
+/.playwright-mcp/
+/demo/lg2.wasm
+/demo/standalone.html

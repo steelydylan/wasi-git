@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wasi-git — libgit2 on wasm32-wasip1, in your browser</title>
+<style>
+	:root {
+		--bg: #0d1117; --panel: #161b22; --border: #30363d;
+		--fg: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+		--err: #f85149; --prompt: #7ee787;
+	}
+	@media (prefers-color-scheme: light) {
+		:root {
+			--bg: #f6f8fa; --panel: #ffffff; --border: #d0d7de;
+			--fg: #1f2328; --muted: #59636e; --accent: #0969da;
+			--err: #cf222e; --prompt: #1a7f37;
+		}
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0; background: var(--bg); color: var(--fg);
+		font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+		display: flex; flex-direction: column; align-items: center;
+		min-height: 100vh; padding: 2rem 1rem;
+	}
+	main { width: 100%; max-width: 860px; }
+	h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+	h1 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
+	p.sub { color: var(--muted); margin: 0 0 1rem; font-size: .9rem; line-height: 1.5; }
+	.toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+	button {
+		background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+		border-radius: 6px; padding: .4rem .9rem; font-size: .85rem; cursor: pointer;
+	}
+	button:hover:not(:disabled) { border-color: var(--accent); }
+	button:disabled { opacity: .5; cursor: default; }
+	#status { color: var(--muted); font-size: .8rem; }
+	#term {
+		background: var(--panel); border: 1px solid var(--border); border-radius: 8px 8px 0 0;
+		height: 26rem; overflow-y: auto; padding: .75rem 1rem;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: .82rem; line-height: 1.45; white-space: pre-wrap; word-break: break-all;
+	}
+	.line.prompt { color: var(--prompt); }
+	.line.err { color: var(--err); }
+	.line.muted { color: var(--muted); }
+	.inputrow {
+		display: flex; align-items: center; gap: .5rem;
+		background: var(--panel); border: 1px solid var(--border); border-top: 0;
+		border-radius: 0 0 8px 8px; padding: .5rem 1rem;
+	}
+	.inputrow .ps1 { color: var(--prompt); font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+	#cmd {
+		flex: 1; background: transparent; border: 0; outline: 0; color: var(--fg);
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem;
+	}
+	footer { color: var(--muted); font-size: .75rem; margin-top: 1rem; line-height: 1.6; }
+	footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+	<h1><span class="mono">wasi-git</span> — git in your browser, via WASI</h1>
+	<p class="sub">
+		This terminal runs <strong>lg2.wasm</strong>: libgit2 and its lg2 CLI compiled to
+		<strong>wasm32-wasip1</strong> with wasi-sdk (no emscripten). The very same binary runs
+		unmodified under wasmtime or wasmer; here, a small JavaScript WASI shim provides the
+		system calls and an in-memory filesystem that persists across commands.
+	</p>
+	<div class="toolbar">
+		<button id="run-demo">▶ Run demo script</button>
+		<span id="status">initializing…</span>
+	</div>
+	<div id="term"></div>
+	<div class="inputrow">
+		<span class="ps1">wasi-git$</span>
+		<input id="cmd" autocomplete="off" spellcheck="false"
+			placeholder='try "help" — or "init ." to start a repository'>
+	</div>
+	<footer>
+		Port of the approach pioneered by
+		<a href="https://github.com/petersalomonsen/wasm-git">wasm-git</a> (the best-known
+		emscripten build of libgit2) from emscripten to standard WASI preview 1.
+		WASI host: <a href="https://github.com/bjorn3/browser_wasi_shim">browser_wasi_shim</a> (MIT).
+		Network transports are unavailable on wasip1; all repository operations are local.
+	</footer>
+</main>
+<script src="wasi_shim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
