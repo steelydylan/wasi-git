@@ -3,8 +3,9 @@
 /toolchain/
 /test/work/
 /test/work-clone/
+/node_modules/
 /test/cloned2/
 /.playwright-mcp/
-/demo/lg2.wasm
+
 /demo/standalone.html
 /dist/

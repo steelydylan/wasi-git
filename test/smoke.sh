@@ -44,7 +44,6 @@ run checkout -b feature
 echo "== local clone =="
 cd ..
 rm -rf work-clone
-run() { "$RUNTIME" run --dir=.::/ --env HOME=/ "$LG2" "$@"; }
 run clone work work-clone > /dev/null
 test -f work-clone/hello.txt
 

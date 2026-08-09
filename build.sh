@@ -64,8 +64,7 @@ cmake --build build --target lg2
 
 LG2="$(find build -maxdepth 2 -name 'lg2*' -type f | head -1)"
 mkdir -p dist
-cp "$LG2" demo/lg2.wasm
 cp "$LG2" dist/lg2.wasm
 echo
-echo "Built: $LG2 (copied to demo/lg2.wasm and dist/lg2.wasm)"
+echo "Built: $LG2 (copied to dist/lg2.wasm)"
 echo "Try:   wasmtime run --dir=. \"$LG2\" --help"

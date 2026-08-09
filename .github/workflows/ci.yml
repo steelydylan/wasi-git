@@ -49,8 +49,11 @@ jobs:
       - name: Verify npm package
         run: npm pack --dry-run
 
+      - name: Install dev dependencies (esbuild)
+        run: npm ci
+
       - name: Build standalone browser demo
-        run: ./scripts/make-standalone-demo.sh
+        run: npm run demo:standalone
 
       - uses: actions/upload-artifact@v4
         with:

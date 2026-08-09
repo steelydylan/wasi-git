@@ -2,7 +2,15 @@
 	"name": "wasi-git",
 	"version": "0.1.0",
 	"description": "git in WebAssembly with no emscripten: libgit2 + the lg2 CLI compiled to wasm32-wasip1, runnable in Node (node:wasi), browsers and any wasip1 runtime",
-	"keywords": ["git", "libgit2", "wasm", "webassembly", "wasi", "wasip1", "wasm-git"],
+	"keywords": [
+		"git",
+		"libgit2",
+		"wasm",
+		"webassembly",
+		"wasi",
+		"wasip1",
+		"wasm-git"
+	],
 	"license": "GPL-2.0-only",
 	"type": "module",
 	"engines": {
@@ -11,13 +19,26 @@
 	"bin": {
 		"wasi-git": "./bin/lg2.js"
 	},
+	"sideEffects": false,
 	"exports": {
 		".": {
-			"node": "./src/node.js",
+			"node": {
+				"types": "./src/node.d.ts",
+				"default": "./src/node.js"
+			},
+			"default": {
+				"types": "./src/browser.d.ts",
+				"default": "./src/browser.js"
+			}
+		},
+		"./node": {
+			"types": "./src/node.d.ts",
+			"default": "./src/node.js"
+		},
+		"./browser": {
+			"types": "./src/browser.d.ts",
 			"default": "./src/browser.js"
 		},
-		"./node": "./src/node.js",
-		"./browser": "./src/browser.js",
 		"./lg2.wasm": "./dist/lg2.wasm"
 	},
 	"files": [
@@ -32,8 +53,11 @@
 		"test": "./test/smoke.sh && node test/node-api.test.mjs",
 		"test:node": "node test/node-api.test.mjs",
 		"demo": "node scripts/serve.mjs",
-		"demo:standalone": "./scripts/make-standalone-demo.sh",
+		"demo:standalone": "node scripts/make-standalone-demo.mjs",
 		"prepack": "node scripts/check-dist.mjs",
 		"all": "npm run setup && npm run build && npm run demo"
+	},
+	"devDependencies": {
+		"esbuild": "0.28.2"
 	}
 }

@@ -141,10 +141,10 @@ export class WasiGit {
 		map.set(name, new File(bytes));
 	}
 
-	/** @returns {Uint8Array|null} */
+	/** @returns {Uint8Array|null} a copy — mutating it cannot corrupt the guest fs */
 	readFile(path) {
 		const entry = this.#lookup(path);
-		return entry && entry.data instanceof Uint8Array ? entry.data : null;
+		return entry && entry.data instanceof Uint8Array ? entry.data.slice() : null;
 	}
 
 	/** @returns {string|null} */
@@ -164,7 +164,8 @@ export class WasiGit {
 			.sort();
 	}
 
-	/** @returns {boolean} true if something was deleted */
+	/** Delete a file or (recursively) a directory subtree.
+	 * @returns {boolean} true if something was deleted */
 	rm(path) {
 		const parts = this.#parts(path);
 		const name = parts.pop();

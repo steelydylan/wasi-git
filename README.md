@@ -75,19 +75,19 @@ as the `wasm` option (pass an explicit URL when your bundler rewrites asset path
 
 ```sh
 npm run demo
-# open http://localhost:8000/
+# open http://localhost:8000/demo/
 ```
 
-`demo/index.html` is an interactive terminal that runs the exact same `lg2.wasm` in the
-browser, using [@bjorn3/browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim)
-(vendored, MIT) with an in-memory filesystem that persists across commands. Press
-**“Run demo script”** to watch init → config → add → commit → log → diff happen entirely
-client-side.
+`demo/index.html` is an interactive terminal built on the library's `WasiGit` class —
+the exact same `lg2.wasm`, run in the browser with
+[@bjorn3/browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim) (vendored, MIT)
+and an in-memory filesystem that persists across commands. Press **“Run demo script”**
+to watch init → config → add → commit → log → diff happen entirely client-side.
 
-`npm run demo:standalone` produces `demo/standalone.html` — a single self-contained
-file (shim + app + base64 wasm) that also works from `file://`.
+`npm run demo:standalone` bundles the demo with esbuild into `demo/standalone.html` —
+a single self-contained file (app + shim + base64 wasm) that also works from `file://`.
 
-The demo applies two small syscall-compatibility fixes in JS (see `demo/app.js`):
+The library applies two small syscall-compatibility fixes in JS (see `src/browser.js`):
 `path_readlink` ENOTSUP→EINVAL for wasi-libc's `realpath()`, and full rights reporting
 in `fd_fdstat_get` so wasi-libc's `open(O_RDONLY)` does not fail against the shim's
 zero-rights fdstat.
@@ -134,5 +134,5 @@ publishes the package to npm with provenance (requires an `NPM_TOKEN` repository
 
 libgit2 and the examples are GPLv2 with Linking Exception (see `libgit2/COPYING` after
 `setup.sh`), so the npm package — which embeds compiled libgit2 — is published as
-`GPL-2.0-only`. The vendored browser shim (`demo/wasi_shim.js`, `src/wasi_shim_esm.js`)
-is MIT. The glue in this repository (scripts, patches, demo, JS hosts) is MIT.
+`GPL-2.0-only`. The vendored browser shim (`src/wasi_shim_esm.js`) is MIT. The glue in
+this repository (scripts, patches, demo, JS hosts) is MIT.
