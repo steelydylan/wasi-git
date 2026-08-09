@@ -1,15 +1,39 @@
 {
 	"name": "wasi-git",
 	"version": "0.1.0",
-	"description": "libgit2 + lg2 CLI compiled to wasm32-wasip1 (WASI preview 1 port of the wasm-git approach), with a browser demo",
-	"license": "MIT",
+	"description": "git in WebAssembly with no emscripten: libgit2 + the lg2 CLI compiled to wasm32-wasip1, runnable in Node (node:wasi), browsers and any wasip1 runtime",
+	"keywords": ["git", "libgit2", "wasm", "webassembly", "wasi", "wasip1", "wasm-git"],
+	"license": "GPL-2.0-only",
 	"type": "module",
+	"engines": {
+		"node": ">=18"
+	},
+	"bin": {
+		"wasi-git": "./bin/lg2.js"
+	},
+	"exports": {
+		".": {
+			"node": "./src/node.js",
+			"default": "./src/browser.js"
+		},
+		"./node": "./src/node.js",
+		"./browser": "./src/browser.js",
+		"./lg2.wasm": "./dist/lg2.wasm"
+	},
+	"files": [
+		"dist/lg2.wasm",
+		"src/",
+		"bin/",
+		"README.md"
+	],
 	"scripts": {
 		"setup": "./scripts/get-wasi-sdk.sh && ./setup.sh",
 		"build": "./build.sh",
-		"test": "./test/smoke.sh",
+		"test": "./test/smoke.sh && node test/node-api.test.mjs",
+		"test:node": "node test/node-api.test.mjs",
 		"demo": "node scripts/serve.mjs",
 		"demo:standalone": "./scripts/make-standalone-demo.sh",
+		"prepack": "node scripts/check-dist.mjs",
 		"all": "npm run setup && npm run build && npm run demo"
 	}
 }

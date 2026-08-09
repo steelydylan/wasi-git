@@ -32,6 +32,45 @@ npm run demo    # serves the browser demo at http://localhost:8000/
 `./build.sh`, `test/smoke.sh`. A pre-installed SDK can be pointed to with
 `WASI_SDK_PATH=/path/to/wasi-sdk`.)
 
+## Use as an npm library
+
+The package ships a prebuilt `dist/lg2.wasm` plus thin hosts for Node and browsers.
+
+**CLI** (current directory is mounted at guest `/`):
+
+```console
+$ npx wasi-git init .
+$ npx wasi-git add hello.txt
+$ npx wasi-git commit -m "hello"
+```
+
+**Node** (`node:wasi`, real filesystem):
+
+```js
+import { runLg2 } from "wasi-git";           // resolves to wasi-git/node
+
+await runLg2(["init", "."], { dir: "/path/to/repo" }); // dir -> guest "/"
+await runLg2(["commit", "-m", "msg"], { dir: "/path/to/repo" });
+```
+
+**Browser** (vendored WASI shim, persistent in-memory filesystem):
+
+```js
+import { WasiGit } from "wasi-git";          // resolves to wasi-git/browser
+
+const git = new WasiGit();                    // or { wasm: "/path/to/lg2.wasm" }
+await git.run("init", ".");
+await git.run("config", "user.name", "Ada");
+await git.run("config", "user.email", "ada@example.com");
+git.writeFile("hello.txt", "hi\n");
+await git.run("add", "hello.txt");
+const { code, stdout, stderr } = await git.run("log");
+```
+
+`WasiGit` also exposes `readFile` / `readTextFile` / `writeFile` / `ls` / `rm` for the
+in-memory tree, and accepts a precompiled `WebAssembly.Module`, `Response`, bytes or URL
+as the `wasm` option (pass an explicit URL when your bundler rewrites asset paths).
+
 ## Browser demo
 
 ```sh
@@ -84,8 +123,16 @@ the preview 1 snapshot has no outbound sockets. Host-side custom transports (e.g
 HTTP in JS and feeding libgit2 via `git_transport` callbacks, as wasm-git does) are the
 natural extension point.
 
+## CI / releasing
+
+`.github/workflows/ci.yml` builds `lg2.wasm` with wasi-sdk (cached), runs the wasmtime
+smoke test, the `node:wasi` API test and `npm pack --dry-run` on every push/PR, and
+uploads `lg2.wasm` + the standalone demo as artifacts. Pushing a `v*` tag additionally
+publishes the package to npm with provenance (requires an `NPM_TOKEN` repository secret).
+
 ## License
 
 libgit2 and the examples are GPLv2 with Linking Exception (see `libgit2/COPYING` after
-`setup.sh`). The vendored browser shim (`demo/wasi_shim.js`) is MIT. The glue in this
-repository (scripts, patches, demo) is MIT.
+`setup.sh`), so the npm package — which embeds compiled libgit2 — is published as
+`GPL-2.0-only`. The vendored browser shim (`demo/wasi_shim.js`, `src/wasi_shim_esm.js`)
+is MIT. The glue in this repository (scripts, patches, demo, JS hosts) is MIT.

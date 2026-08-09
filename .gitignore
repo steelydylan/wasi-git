@@ -7,3 +7,4 @@
 /.playwright-mcp/
 /demo/lg2.wasm
 /demo/standalone.html
+/dist/
