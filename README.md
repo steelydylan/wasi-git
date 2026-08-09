@@ -22,16 +22,20 @@ b851984 first commit from wasip1
 ## Quick start
 
 ```sh
-./scripts/get-wasi-sdk.sh   # or: export WASI_SDK_PATH=/path/to/wasi-sdk
-./setup.sh                  # downloads libgit2 v1.9.4 and applies the WASI patches
-./build.sh                  # -> build/examples/lg2 (lg2.wasm), also copied to demo/
-./test/smoke.sh             # init/add/commit/log/diff/clone under wasmtime + git fsck
+npm run setup   # downloads wasi-sdk (into ./toolchain) + libgit2 v1.9.4, applies WASI patches
+npm run build   # -> build/examples/lg2 (lg2.wasm), also copied to demo/
+npm test        # init/add/commit/log/diff/clone under wasmtime + git fsck
+npm run demo    # serves the browser demo at http://localhost:8000/
 ```
+
+(Or run the underlying scripts directly: `scripts/get-wasi-sdk.sh`, `./setup.sh`,
+`./build.sh`, `test/smoke.sh`. A pre-installed SDK can be pointed to with
+`WASI_SDK_PATH=/path/to/wasi-sdk`.)
 
 ## Browser demo
 
 ```sh
-cd demo && python3 -m http.server 8000
+npm run demo
 # open http://localhost:8000/
 ```
 
@@ -41,8 +45,8 @@ browser, using [@bjorn3/browser_wasi_shim](https://github.com/bjorn3/browser_was
 **“Run demo script”** to watch init → config → add → commit → log → diff happen entirely
 client-side.
 
-`scripts/make-standalone-demo.sh` produces `demo/standalone.html` — a single
-self-contained file (shim + app + base64 wasm) that also works from `file://`.
+`npm run demo:standalone` produces `demo/standalone.html` — a single self-contained
+file (shim + app + base64 wasm) that also works from `file://`.
 
 The demo applies two small syscall-compatibility fixes in JS (see `demo/app.js`):
 `path_readlink` ENOTSUP→EINVAL for wasi-libc's `realpath()`, and full rights reporting

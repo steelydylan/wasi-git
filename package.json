@@ -1,0 +1,15 @@
+{
+	"name": "wasi-git",
+	"version": "0.1.0",
+	"description": "libgit2 + lg2 CLI compiled to wasm32-wasip1 (WASI preview 1 port of the wasm-git approach), with a browser demo",
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"setup": "./scripts/get-wasi-sdk.sh && ./setup.sh",
+		"build": "./build.sh",
+		"test": "./test/smoke.sh",
+		"demo": "node scripts/serve.mjs",
+		"demo:standalone": "./scripts/make-standalone-demo.sh",
+		"all": "npm run setup && npm run build && npm run demo"
+	}
+}
