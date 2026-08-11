@@ -12,6 +12,10 @@
 		"wasm-git"
 	],
 	"license": "GPL-2.0-only",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/steelydylan/wasi-git.git"
+	},
 	"type": "module",
 	"engines": {
 		"node": ">=18"
